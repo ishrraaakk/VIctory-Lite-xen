@@ -213,13 +213,16 @@ fn child(these: &[usize], mut each: impl FnMut(usize, f64, bool)) -> (usize, Opt
     let list: Vec<String> = these.iter().map(usize::to_string).collect();
     let spawned = std::env::current_exe().and_then(|exe| {
         use std::os::windows::process::CommandExt;
-        const IDLE_PRIORITY_CLASS: u32 = 0x40;
+        // Below normal rather than idle: at idle priority a browser or anything
+        // else at normal priority left these with no processor, and an hour of
+        // pipelines took far longer. They still give way to what the user does.
+        const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x4000;
         Command::new(exe)
             .args(["warm", "--these", &list.join(",")])
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
-            .creation_flags(IDLE_PRIORITY_CLASS)
+            .creation_flags(BELOW_NORMAL_PRIORITY_CLASS)
             .spawn()
     });
     let Ok(mut process) = spawned else { return (these.len(), None) };

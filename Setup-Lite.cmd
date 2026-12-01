@@ -25,8 +25,10 @@ if not defined gamedir (
 )
 set "VICTORY_GAME_DIR=%gamedir:~0,-1%"
 
-rem Half the logical processors (the physical cores on most CPUs), at least 2
-set /a jobs=%NUMBER_OF_PROCESSORS% / 2
+rem Every logical processor, at least 2: both steps are compiler-bound and the
+rem game is not running, so half of them (the physical cores) left the machine's
+rem other half idle.
+set /a jobs=%NUMBER_OF_PROCESSORS%
 if %jobs% LSS 2 set "jobs=2"
 
 pushd "%root%"

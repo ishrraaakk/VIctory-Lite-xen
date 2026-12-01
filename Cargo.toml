@@ -71,6 +71,12 @@ opt-level = 2
 
 [profile.release]
 debug = "line-tables-only"
+# What limits a frame on this PC is the CPU side of a submission (preparing,
+# the refreshes of host copies), not the card. Link-time optimization and one
+# codegen unit let that code inline across crates; neither touches what is
+# drawn. The `diag` profile below inherits both.
+lto = "thin"
+codegen-units = 1
 
 # The development build: release code generation plus the `diagnostics`
 # feature (`cargo build --profile diag -p victory --features diagnostics`),

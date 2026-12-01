@@ -27,8 +27,17 @@ if not exist "%game%" ( echo Not found: %game% & pause & exit /b 2 )
 rem ---- The fork's own settings (scripts\play-foxhound.ps1) ----
 set "VICTORY_THIN=1"
 rem Wider submission joining and in-flight list headroom (17 -> 15 submissions/frame)
-set "VICTORY_JOIN_PARTS=16"
+rem 24 parts (from 16): the title's lists wait for memory values, cutting a frame into ~29
+rem parts each prepared on its own (write-watch, heap records, title bytes: ~16 ms/frame of
+rem setup at 16 parts). Measured 2026-12-01: 51.4 -> 48.8 ms/frame of thread work at 12.
+set "VICTORY_JOIN_PARTS=24"
 set "VICTORY_JOIN_LISTS=96"
+rem Threads for the refreshes of host copies (29.4 ms/frame of preparing; default 4 on this PC).
+rem Measured 2026-12-02: 6 threads took refreshes 44.0 -> 37.5 ms a frame (7k-10k draws).
+set "VICTORY_WIDE_THREADS=6"
+rem VICTORY_LAND_THREADS back to its default (3): measured 6 there made copyback worse,
+rem 16.2 -> 19.2 ms a frame (5k-7k draws) and 18.2 -> 23.1 (10k+) — the landing threads
+rem queue on the same locks instead of helping.
 set "VICTORY_LATE_WAIT_LISTS=512"
 set "VICTORY_RELAY=2"
 set "VICTORY_RELAY_COPY=1"
